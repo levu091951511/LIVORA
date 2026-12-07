@@ -3,8 +3,8 @@ import { Camera, Mic, X } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import {
-  FINANCE_CATEGORIES,
   FinanceCategory,
+  FinanceCategoryMeta,
   Transaction,
   TransactionType,
   Wallet,
@@ -21,6 +21,7 @@ interface TransactionSheetProps {
   todayIso: string;
   wallets: Wallet[];
   debtors: Debtor[];
+  categories: FinanceCategoryMeta[];
   onAddDebtor: (name: string) => void;
   onClose: () => void;
   onSave: (
@@ -40,6 +41,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
   todayIso,
   wallets,
   debtors,
+  categories,
   onAddDebtor,
   onClose,
   onSave,
@@ -152,12 +154,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
     } catch { setMicStatus('Không thể mở micro. Kiểm tra quyền trong Cài đặt ứng dụng.'); }
   };
 
-  const availableCategories = (Object.keys(FINANCE_CATEGORIES) as FinanceCategory[]).filter(
-    (key) => {
-      const meta = FINANCE_CATEGORIES[key];
-      return meta.type === 'both' || meta.type === type;
-    }
-  );
+  const availableCategories = categories.filter((meta) => meta.type === 'both' || meta.type === type);
 
   return (
     <div
@@ -301,14 +298,13 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
               Danh mục
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {availableCategories.map((catKey) => {
-                const meta = FINANCE_CATEGORIES[catKey];
-                const active = category === catKey;
+              {availableCategories.map((meta) => {
+                const active = category === meta.id;
                 return (
                   <button
-                    key={catKey}
+                    key={meta.id}
                     type="button"
-                    onClick={() => setCategory(catKey)}
+                    onClick={() => setCategory(meta.id)}
                     className={`min-h-[42px] px-3 rounded-xl text-xs font-medium border transition-colors whitespace-nowrap ${
                       active
                         ? 'border-slate-900 dark:border-teal-500 bg-slate-900 dark:bg-teal-600 text-white'

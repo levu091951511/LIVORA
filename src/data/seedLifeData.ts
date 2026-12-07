@@ -75,6 +75,10 @@ export const DEFAULT_BUDGET: BudgetConfig = {
     shopping: 1500000,
     health: 1000000,
     entertainment: 1000000,
+    gift: 600000,
+  },
+  categoryLimitPercents: {
+    food: 25, transport: 10, housing: 35, shopping: 10, health: 10, entertainment: 5, gift: 5,
   },
 };
 

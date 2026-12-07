@@ -52,6 +52,15 @@
 .cute .border-slate-200 { border-color: #fbcfe8 !important; }
 .cute .bg-teal-50 { background-color: #fce7f3 !important; }
 
+/* Keep the cat palette readable in dark mode instead of forcing light pink surfaces. */
+.dark.cute body, .dark.cute .bg-slate-50 { background-color: #1f1020 !important; }
+.dark.cute .bg-white { background-color: #2a162b !important; }
+.dark.cute .bg-slate-900 { background-color: #be185d !important; }
+.dark.cute .bg-teal-50 { background-color: #4a1835 !important; }
+.dark.cute .bg-teal-600 { background-color: #db2777 !important; }
+.dark.cute .border-slate-200 { border-color: #713253 !important; }
+.dark.cute .text-teal-600, .dark.cute .text-teal-700 { color: #f9a8d4 !important; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

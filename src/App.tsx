@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
+  BookOpen,
   Calendar,
+  ChevronLeft,
   Inbox,
   LayoutGrid,
   Moon,
@@ -13,6 +15,7 @@ import {
 } from 'lucide-react';
 import { CalendarPanel } from './components/CalendarPanel';
 import { DashboardView } from './components/DashboardView';
+import { DailyJournalView } from './components/DailyJournalView';
 import { FinanceView } from './components/FinanceView';
 import { FocusTimerSheet } from './components/FocusTimerSheet';
 import { ImageLightboxModal } from './components/ImageLightboxModal';
@@ -36,7 +39,10 @@ import {
   CaptureSource,
   DebtEntry,
   Debtor,
+  FINANCE_CATEGORIES,
   InboxItem,
+  JournalEntry,
+  JournalMood,
   LivoraBackupPayload,
   SecuritySettings,
   Transaction,
@@ -76,6 +82,7 @@ export default function App() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [budget, setBudget] = useState<BudgetConfig>(DEFAULT_BUDGET);
   const [inbox, setInbox] = useState<InboxItem[]>([]);
+  const [journals, setJournals] = useState<JournalEntry[]>([]);
   const [security, setSecurity] = useState<SecuritySettings>(() => createDefaultSecurity());
   const [wallets, setWallets] = useState<WalletRecord[]>(DEFAULT_WALLETS);
   const [debtors, setDebtors] = useState<Debtor[]>([]);
@@ -135,6 +142,7 @@ export default function App() {
         if (Array.isArray(saved.transactions)) setTransactions(saved.transactions.map((tx) => ({ ...tx, walletId: tx.walletId || 'cash' })));
         if (saved.budget) setBudget(saved.budget);
         if (Array.isArray(saved.inbox)) setInbox(saved.inbox);
+        if (Array.isArray(saved.journals)) setJournals(saved.journals);
         if (saved.security) {
           setSecurity(saved.security);
           if (saved.security.pinHash) {
@@ -159,6 +167,7 @@ export default function App() {
       setTransactions(remote.transactions);
       setBudget(remote.budget);
       setInbox(remote.inbox);
+      if (Array.isArray(remote.journals)) setJournals(remote.journals);
       setSecurity(remote.security);
       if (remote.wallets) setWallets(remote.wallets);
       if (remote.debtors) setDebtors(remote.debtors);
@@ -184,6 +193,7 @@ export default function App() {
       transactions,
       budget,
       inbox,
+      journals,
       security,
       wallets,
       debtors,
@@ -191,7 +201,7 @@ export default function App() {
     };
     saveLivoraState(payload);
     syncChannelRef.current?.broadcast(payload);
-  }, [hydrated, tasks, transactions, budget, inbox, security, wallets, debtors, debts]);
+  }, [hydrated, tasks, transactions, budget, inbox, journals, security, wallets, debtors, debts]);
 
   // Theme class sync
   useEffect(() => {
@@ -267,6 +277,7 @@ export default function App() {
     transactions,
     budget,
     inbox,
+    journals,
     security,
     wallets,
     debtors,
@@ -564,6 +575,18 @@ export default function App() {
     showToast('Đã lưu vào Hộp thư chờ xử lý.');
   };
 
+  const handleSaveJournal = (date: string, content: string, mood: JournalMood) => {
+    const now = new Date().toISOString();
+    setJournals((previous) => {
+      const existing = previous.find((entry) => entry.date === date);
+      if (existing) {
+        return previous.map((entry) => entry.date === date ? { ...entry, content, mood, updatedAt: now } : entry);
+      }
+      return [{ id: `journal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, date, content, mood, createdAt: now, updatedAt: now }, ...previous];
+    });
+    showToast('Đã lưu nhật ký trong ngày.');
+  };
+
   // Backup & Sync handlers
   const handleExportBackup = () => {
     const payload: LivoraBackupPayload = {
@@ -573,6 +596,7 @@ export default function App() {
       transactions,
       budget,
       inbox,
+      journals,
       security,
       wallets,
       debtors,
@@ -594,6 +618,7 @@ export default function App() {
     setTransactions(payload.transactions);
     if (payload.budget) setBudget(payload.budget);
     if (Array.isArray(payload.inbox)) setInbox(payload.inbox);
+    setJournals(Array.isArray(payload.journals) ? payload.journals : []);
     if (payload.security) {
       setSecurity({ ...payload.security, lastSyncedAt: new Date().toISOString() });
     }
@@ -611,6 +636,7 @@ export default function App() {
       transactions,
       budget,
       inbox,
+      journals,
       security: nextSecurity,
     };
     saveLivoraState(payload);
@@ -626,6 +652,7 @@ export default function App() {
     setTransactions([]);
     setBudget(DEFAULT_BUDGET);
     setInbox([]);
+    setJournals([]);
     setSecurity(createDefaultSecurity());
     setWallets(DEFAULT_WALLETS);
     setWalletSetupOpen(true);
@@ -663,6 +690,7 @@ export default function App() {
     { id: 'dashboard', label: 'Tổng quan', icon: <LayoutGrid className="w-5 h-5" /> },
     { id: 'calendar', label: 'Lịch & Công việc', icon: <Calendar className="w-5 h-5" /> },
     { id: 'finance', label: 'Thu chi & Ngân sách', icon: <Wallet className="w-5 h-5" /> },
+    { id: 'journal', label: 'Nhật ký hằng ngày', icon: <BookOpen className="w-5 h-5" /> },
     {
       id: 'inbox',
       label: 'Hộp thư chờ',
@@ -808,6 +836,16 @@ export default function App() {
 
         {/* Main Viewport */}
         <main className="px-4 pt-4 pb-24 lg:p-0 min-w-0">
+          {activeTab !== 'dashboard' && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('dashboard')}
+              className="mb-3 min-h-[40px] px-3 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-900 border border-transparent hover:border-slate-200 dark:hover:border-slate-800 inline-flex items-center gap-1"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Quay lại Tổng quan
+            </button>
+          )}
           {activeTab === 'dashboard' && (
             <DashboardView
               tasks={tasks}
@@ -823,6 +861,7 @@ export default function App() {
                 openCreateTask();
               }}
               onOpenNewExpense={() => openCreateTx()}
+              onOpenJournal={() => setActiveTab('journal')}
               onToggleComplete={handleToggleComplete}
               onToggleSubtask={handleToggleSubtask}
               onEditTask={(t) => {
@@ -981,6 +1020,14 @@ export default function App() {
                 onPreviewDebtProof={(debt) => debt.proofPhoto && setLightbox({ src: debt.proofPhoto, caption: `Ảnh chuyển khoản: ${debtors.find((person) => person.id === debt.debtorId)?.name || ''}`, onRemove: () => handleRemoveDebtProof(debt.id) })}
               />
             </div>
+          )}
+
+          {activeTab === 'journal' && (
+            <DailyJournalView
+              entries={journals}
+              todayIso={todayIso}
+              onSave={handleSaveJournal}
+            />
           )}
 
           {activeTab === 'inbox' && (
@@ -1159,6 +1206,7 @@ export default function App() {
         todayIso={todayIso}
         wallets={wallets}
         debtors={debtors}
+        categories={[...Object.values(FINANCE_CATEGORIES), ...(budget.customCategories || [])]}
         onAddDebtor={handleAddDebtor}
         onClose={() => {
           setTxSheetOpen(false);

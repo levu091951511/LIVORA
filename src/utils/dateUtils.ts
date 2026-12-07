@@ -53,6 +53,31 @@ export function getStartOfWeek(iso: string): string {
   return toISODate(d);
 }
 
+/** The calendar week starts on Monday and ends on Sunday. */
+export function getEndOfWeek(iso: string): string {
+  return addDays(getStartOfWeek(iso), 6);
+}
+
+export function getStartOfMonth(iso: string): string {
+  const d = parseISODate(iso);
+  d.setDate(1);
+  return toISODate(d);
+}
+
+export function getEndOfMonth(iso: string): string {
+  const d = parseISODate(iso);
+  d.setMonth(d.getMonth() + 1, 0);
+  return toISODate(d);
+}
+
+export function getStartOfYear(iso: string): string {
+  return `${parseISODate(iso).getFullYear()}-01-01`;
+}
+
+export function getEndOfYear(iso: string): string {
+  return `${parseISODate(iso).getFullYear()}-12-31`;
+}
+
 export function getWeekDates(anchorIso: string): string[] {
   const start = getStartOfWeek(anchorIso);
   return Array.from({ length: 7 }, (_, i) => addDays(start, i));

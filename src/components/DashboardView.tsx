@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import {
   ArrowRight,
   Bell,
+  BookOpen,
   CalendarArrowUp,
   Camera,
   CheckCircle2,
@@ -35,6 +36,7 @@ interface DashboardViewProps {
   onOpenQuickCapture: (mode: CaptureSource) => void;
   onOpenNewTask: () => void;
   onOpenNewExpense: () => void;
+  onOpenJournal: () => void;
   onToggleComplete: (taskId: string) => void;
   onToggleSubtask: (taskId: string, subtaskId: string) => void;
   onEditTask: (task: Task) => void;
@@ -56,6 +58,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onOpenQuickCapture,
   onOpenNewTask,
   onOpenNewExpense,
+  onOpenJournal,
   onToggleComplete,
   onToggleSubtask,
   onEditTask,
@@ -138,11 +141,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={onOpenNewTask}
-            className="min-h-[44px] px-4 rounded-2xl bg-slate-900 dark:bg-teal-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-slate-800 dark:hover:bg-teal-500 whitespace-nowrap"
+            className="min-h-[44px] px-3 sm:px-4 rounded-2xl bg-slate-900 dark:bg-teal-600 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-slate-800 dark:hover:bg-teal-500 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>Thêm việc</span>
@@ -150,10 +153,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={onOpenNewExpense}
-            className="min-h-[44px] px-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
+            className="min-h-[44px] px-3 sm:px-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center justify-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
           >
             <Wallet className="w-4 h-4 text-teal-600 dark:text-teal-400" />
             <span>Ghi thu chi</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenJournal}
+            className="col-span-2 sm:col-auto min-h-[44px] px-3 sm:px-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center justify-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
+          >
+            <BookOpen className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+            <span>Nhật ký</span>
           </button>
         </div>
       </section>

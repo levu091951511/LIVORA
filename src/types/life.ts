@@ -1,4 +1,4 @@
-export type AppTab = 'dashboard' | 'calendar' | 'finance' | 'inbox' | 'progress';
+export type AppTab = 'dashboard' | 'calendar' | 'finance' | 'journal' | 'inbox' | 'progress';
 
 export type TransactionType = 'expense' | 'income';
 export type WalletType = 'cash' | 'bank';
@@ -39,15 +39,7 @@ export interface DebtSplitDraft {
   amount: number;
 }
 
-export type FinanceCategory =
-  | 'food'
-  | 'transport'
-  | 'housing'
-  | 'shopping'
-  | 'health'
-  | 'entertainment'
-  | 'salary'
-  | 'other';
+export type FinanceCategory = string;
 
 export interface Transaction {
   id: string;
@@ -70,6 +62,7 @@ export interface BudgetConfig {
   monthlyLimit: number;
   categoryLimits: Partial<Record<FinanceCategory, number>>;
   categoryLimitPercents?: Partial<Record<FinanceCategory, number>>;
+  customCategories?: FinanceCategoryMeta[];
 }
 
 export type CaptureSource = 'text' | 'voice' | 'image';
@@ -82,6 +75,18 @@ export interface InboxItem {
   suggestedType?: 'task' | 'expense' | 'note';
   suggestedAmount?: number;
   createdAt: string;
+}
+
+export type JournalMood = 'great' | 'good' | 'okay' | 'low' | 'bad';
+
+/** One private entry per calendar day. */
+export interface JournalEntry {
+  id: string;
+  date: string; // YYYY-MM-DD local date
+  content: string;
+  mood: JournalMood;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface SecuritySettings {
@@ -98,6 +103,7 @@ export interface LivoraBackupPayload {
   transactions: Transaction[];
   budget: BudgetConfig;
   inbox: InboxItem[];
+  journals?: JournalEntry[];
   security: SecuritySettings;
   wallets?: Wallet[];
   debtors?: Debtor[];
@@ -154,6 +160,13 @@ export const FINANCE_CATEGORIES: Record<FinanceCategory, FinanceCategoryMeta> = 
     type: 'expense',
     accentBar: 'bg-indigo-600 dark:bg-indigo-400',
     accentText: 'text-indigo-700 dark:text-indigo-300',
+  },
+  gift: {
+    id: 'gift',
+    label: 'Hiếu hỷ / thăm ốm',
+    type: 'expense',
+    accentBar: 'bg-fuchsia-600 dark:bg-fuchsia-400',
+    accentText: 'text-fuchsia-700 dark:text-fuchsia-300',
   },
   salary: {
     id: 'salary',
